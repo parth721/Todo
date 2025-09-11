@@ -1,6 +1,7 @@
 // auth.js
 import jwt from 'jsonwebtoken';
-const SECRET = "supersecretkey";
+
+const SECRET = process.env.JWT_SECRET;
 
 function authMiddleware(req, res, next){
     const authHeader = req.headers['authorization'];
