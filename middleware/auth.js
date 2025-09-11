@@ -1,4 +1,5 @@
-const jwt = require('jsonwebtoken');
+// auth.js
+import jwt from 'jsonwebtoken';
 const SECRET = "supersecretkey";
 
 function authMiddleware(req, res, next){
@@ -6,6 +7,8 @@ function authMiddleware(req, res, next){
     const token = authHeader && authHeader.split(' ')[1];
 
     if(!token) return res.status(401).send('Access denied');
+    
+    console.log('Received token :', token); //debug point
 
     try{
         const payload = jwt.verify(token, SECRET);
@@ -17,4 +20,4 @@ function authMiddleware(req, res, next){
     }
 }
 
-module.exports = authMiddleware;
+export default authMiddleware;

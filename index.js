@@ -1,36 +1,42 @@
-const express = require('express');
-const pool = require('./db');
-const userRouter = require('./routes/users');
-const taskRouter = require('./routes/tasks');
-    
-const app = express();
-const PORT = 3000; 
+import express from "express";
+import pool from "./db.js";
+import userRouter from "./routes/users.js";
+import taskRouter from "./routes/tasks.js";
+import logger from "./utils/logger.js";
 
-//Middleware to parse JSON bodies
+const app = express();
+const PORT =  process.env.PORT || 3000;
+
+// Middleware to parse JSON bodies
 app.use(express.json());
 
-//Mount routers
-app.use('/users', userRouter);
-app.use('/tasks', taskRouter);
+// Mount routers
+app.use("/users", userRouter);
+app.use("/tasks", taskRouter);
 
-// //Test route
-// app.get('/', (req, res) =>{
-//     res.send('Hello from Todo!');
-// });
+// Test route (optional)
+app.get("/", (req, res) => {
+  res.send("Hello from Todo!");
+});
 
-// app.get('/todos', async (req, res) =>{
-//     try {
-//         const result = await pool.query('SELECT NOW()');
-//         res.json(result.rows);
-//     }
-//     catch (err) {
-//         console.error(err.message);
-//         res.status(500).send('DB-Server Error');
-//     }
-// });
+// Example DB test route (optional)
+app.get("/todos", async (req, res, next) => {
+  try {
+    const result = await pool.query("SELECT NOW()");
+    res.json(result.rows);
+  } catch (err) {
+        next(err); // pass errors to centralized handler
+  }
+});
 
-//Start the server
-app.listen(PORT,() =>{
-    console.log(`Server is listening on port ${PORT}`);
+// Centralized Error Handler
+app.use((err, req, res, next) => {
+  logger.error("Unexpected error", { message: err.message, stack: err.stack });
+  res.status(500).json({ error: "Internal Server Error" });
+});
+
+// Start the server
+app.listen(PORT, () => {
+  logger.info(`Server is listening on port ${PORT}`);
 });
 
